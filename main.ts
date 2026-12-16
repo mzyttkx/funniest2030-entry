@@ -24,6 +24,10 @@ function validate(line: string): void {
   const chars = [...line].length;
   if (chars < 1 || chars > 160) throw new Error(`prediction is ${chars} characters, cap is 160`);
   if (line.trim().length === 0) throw new Error("prediction is empty");
+  // The gate counts characters, not bytes; keep the line plain ASCII so
+  // the two can never disagree, and keep it one spoken breath long.
+  if (!/^[\x20-\x7e]+$/.test(line)) throw new Error("prediction must be plain ASCII");
+  if (line.split(" ").length > 32) throw new Error("prediction rambles past one breath");
 }
 
 validate(prediction);
