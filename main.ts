@@ -28,6 +28,10 @@ function validate(line: string): void {
   // the two can never disagree, and keep it one spoken breath long.
   if (!/^[\x20-\x7e]+$/.test(line)) throw new Error("prediction must be plain ASCII");
   if (line.split(" ").length > 32) throw new Error("prediction rambles past one breath");
+  // One line, one sentence: a trailing period keeps it a prediction,
+  // not a fragment, and stops a second sentence sneaking in.
+  if (!line.endsWith(".")) throw new Error("prediction must end with a period");
+  if (line.slice(0, -1).includes(".")) throw new Error("prediction must be one sentence");
 }
 
 validate(prediction);
